@@ -1,0 +1,19 @@
+# Optional LLM Dependencies
+# Install with: pip install -r requirements-llm.txt
+
+# Include base requirements
+-r requirements.txt
+
+# OpenAI for GPT-4 based tool calling
+openai>=1.12.0
+
+# Anthropic for Claude based tool calling
+anthropic>=0.18.0
+
+# Google Gemini for Gemini-based tool calling
+google-generativeai>=0.8.0
+
+# Note: Set the appropriate API key in .env:
+# - OPENAI_API_KEY for OpenAI
+# - ANTHROPIC_API_KEY for Anthropic
+# - GEMINI_API_KEY for Google Gemini

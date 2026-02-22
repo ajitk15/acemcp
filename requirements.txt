@@ -1,0 +1,6 @@
+# IBM ACE MCP Server Dependencies
+httpx
+mcp
+streamlit
+python-dotenv
+pandas
