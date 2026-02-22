@@ -82,6 +82,11 @@ ACE_ALLOWED_HOSTNAME_PREFIXES=lod,loq,lot
 # Server Logging Level (INFO, DEBUG, WARNING, ERROR)
 ACE_LOG_LEVEL=INFO
 
+# OpenAI Configuration (for AI Client)
+OPENAI_MODEL=gpt-5-mini
+OPENAI_API_KEY=
+
+
 # Server Configuration (stdio or sse mode)
 ACE_MCP_HOST=0.0.0.0
 ACE_MCP_PORT=7600

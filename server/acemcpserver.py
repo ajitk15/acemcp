@@ -247,14 +247,66 @@ async def list_nodes() -> str:
 
 @mcp.tool()
 async def get_node_status(node: str) -> str:
-    """Get the real-time status of a specific Integration Node."""
-    return await _fetch_ace(node, "", "node", node=node)
+    """
+    Get the real-time status of a specific Integration Node.
+    
+    Returns a JSON string containing:
+    - status: 'success' or 'error'
+    - properties: Object containing configuration like defaultQueueManagerName and connector ports
+    - descriptiveProperties: Object containing the ACE version, platformName, and architecture
+    """
+    full_res_str = await _fetch_ace(node, "", "node", node=node)
+    try:
+        full_res = json.loads(full_res_str)
+        if "raw_response" in full_res:
+            raw = full_res["raw_response"]
+            filtered_res = {
+                "status": full_res.get("status"),
+                "properties": raw.get("properties"),
+                "descriptiveProperties": raw.get("descriptiveProperties")
+            }
+            # Remove keys that might be None if the node response lacked them
+            filtered_res = {k: v for k, v in filtered_res.items() if v is not None}
+            return json.dumps(filtered_res, indent=2)
+        return full_res_str
+    except json.JSONDecodeError:
+        return full_res_str
 
 
 @mcp.tool()
 async def list_servers(node: str) -> str:
-    """List Integration Servers on the specified node."""
-    return await _fetch_ace(node, f"/servers", "server", node=node)
+    """
+    List Integration Servers on the specified node.
+    
+    Returns a JSON string containing:
+    - status: 'success' or 'error'
+    - servers: Array of objects, each containing:
+        - name: Name of the Integration Server
+        - active: Object with runtime states (e.g. isRunning, processId, state)
+        - properties: Object with configuration properties (e.g. jvmMaxHeapSize)
+    """
+    full_res_str = await _fetch_ace(node, f"/servers?depth=2", "server", node=node)
+    try:
+        full_res = json.loads(full_res_str)
+        if "raw_response" in full_res:
+            raw = full_res["raw_response"]
+            children = raw.get("children", [])
+            filtered_children = []
+            for child in children:
+                filtered_children.append({
+                    "name": child.get("name"),
+                    "active": child.get("active"),
+                    "properties": child.get("properties")
+                })
+            
+            filtered_res = {
+                "status": full_res.get("status"),
+                "servers": filtered_children
+            }
+            return json.dumps(filtered_res, indent=2)
+        return full_res_str
+    except json.JSONDecodeError:
+        return full_res_str
 
 
 @mcp.tool()
